@@ -1,5 +1,5 @@
 // Keeps the app itself (not the songs, those live in IndexedDB) for use without a network.
-const NAME = 'animp3-6486e3077e', FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const NAME = 'animp3-0f9e5d2256', FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('animp3-') && n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
@@ -8,7 +8,7 @@ self.addEventListener('fetch', e => {
   if (e.request.mode === 'navigate') { // newest page if the network answers quickly, else the kept one
     e.respondWith((async () => {
       const c = await caches.open(NAME), kept = await c.match('./');
-      const net = fetch(e.request).then(r => { if (r.ok) c.put('./', r.clone()); return r; });
+      const net = fetch(u.href, {cache: 'no-cache', credentials: 'same-origin'}).then(r => { if (r.ok) c.put('./', r.clone()); return r; });
       if (!kept) return net;
       return Promise.race([net.then(r => r.ok ? r : kept).catch(() => kept), new Promise(y => setTimeout(() => y(kept), 2500))]);
     })());
